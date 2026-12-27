@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chúc Mừng Sinh Nhật Em - 28/12</title>
+    <!-- Google Fonts: Phông chữ lãng mạn, mềm mại hỗ trợ tiếng Việt hoàn hảo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cài đặt cơ bản & Phông chữ */
+        :root {
+            --night-top: #070d1e;
+            --night-mid: #101c3a;
+            --night-bot: #1e2f56;
+            --gold: #f5d07a;
+            --gold-deep: #c99738;
+            --rose-box: #9e2a3b;
+            --rose-light: #c84b5c;
+            --paper-bg: #fcf6ea;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: #070d1e;
+            color: #fff;
+            user-select: none;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-serif-vn {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Canvas tuyết rơi & hiệu ứng ánh sáng phủ toàn màn hình */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Quản lý các Scene */
+        .scene {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.1s;
+            overflow: hidden;
+        }
+
+        .scene.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Bầu trời đêm mùa đông lãng mạn */
+        .winter-sky {
+            background: radial-gradient(ellipse at 50% 0%, #1c2f58 0%, #0e1832 52%, #060b19 100%);
+        }
+
+        /* Sao lấp lánh */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+            opacity: 0.7;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 8px rgba(255,255,255,0.85); }
+        }
+
+        /* ======================== CẢNH 1: HỘP QUÀ ======================== */
+        #scene-1 {
+            z-index: 10;
+            perspective: 1200px;
+        }
+
+        .gift-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: center 42%;
+        }
+
+        /* Zoom lên nắp hộp */
+        .gift-stage.zoomed-lid {
+            transform: scale(1.18) translateY(2%);
+        }
+
+        @media (min-width: 640px) {
+            .gift-stage.zoomed-lid {
+                transform: scale(1.32) translateY(4%);
+            }
+        }
+
+        /* Zoom xuyên vào trong hộp khi mở đúng */
+        .gift-stage.zoom-into-box {
+            transform: scale(4.2) translateY(12%);
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 1.1s ease 0.45s;
+        }
+
+        /* Hộp quà 3D/Vector */
+        .gift-wrapper {
+            position: relative;
+            width: 300px;
+            max-width: 90vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.65));
+        }
+
+        .gift-wrapper.shake {
+            animation: gentleShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-10px) rotate(-1.5deg); }
+            30% { transform: translateX(9px) rotate(1.5deg); }
+            45% { transform: translateX(-7px) rotate(-1deg); }
+            60% { transform: translateX(6px) rotate(1deg); }
+            75% { transform: translateX(-3px); }
+        }
+
+        /* Ánh sáng rực rỡ phát ra từ bên trong hộp khi mở */
+        .box-inner-glow {
+            position: absolute;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.4);
+            width: 240px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,248,210,1) 0%, rgba(245,208,122,0.85) 35%, rgba(245,208,122,0) 72%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gift-wrapper.opened .box-inner-glow {
+            opacity: 1;
+            transform: translateX(-50%) scale(2.6);
+        }
+
+        /* Nắp hộp quà */
+        .gift-lid {
+            position: relative;
+            width: 100%;
+            z-index: 10;
+            transition: transform 1.05s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+            transform-origin: center bottom;
+        }
+
+        .gift-wrapper.opened .gift-lid {
+            transform: translateY(-165px) rotate(-14deg) scale(1.06);
+            opacity: 0;
+        }
+
+        /* Nơ ruy-băng vàng kim trên đỉnh nắp */
+        .gift-bow {
+            width: 150px;
+            height: 62px;
+            margin: 0 auto -12px auto;
+            position: relative;
+            z-index: 12;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+        }
+
+        /* Mặt nắp chứa ô nhập ngày sinh */
+        .lid-surface {
+            position: relative;
+            background: linear-gradient(145deg, #c24256 0%, #982436 60%, #7a1a2a 100%);
+            border: 1.5px solid rgba(245, 208, 122, 0.55);
+            border-radius: 18px;
+            padding: 24px 20px 22px;
+            box-shadow:
+                inset 0 2px 12px rgba(255, 210, 215, 0.25),
+                inset 0 -8px 18px rgba(55, 8, 18, 0.45),
+                0 12px 24px rgba(0,0,0,0.38);
+            overflow: hidden;
+        }
+
+        /* Ruy băng dọc & ngang trang trí nắp hộp */
+        .lid-ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 24px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #b88428 0%, #f8df95 35%, #e5b854 65%, #9e6e1d 100%);
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .lid-ribbon-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 18px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, #b88428 0%, #f8df95 40%, #9e6e1d 100%);
+            opacity: 0.16;
+            pointer-events: none;
+        }
+
+        /* Phần thân hộp quà */
+        .gift-body {
+            position: relative;
+            width: 88%;
+            height: 128px;
+            margin-top: -6px;
+            background: linear-gradient(180deg, #6e1524 0%, #922133 25%, #751827 100%);
+            border-radius: 0 0 18px 18px;
+            border: 1.5px solid rgba(245, 208, 122, 0.35);
+            border-top: none;
+            box-shadow:
+                inset 0 18px 25px rgba(25, 0, 5, 0.55),
+                0 20px 40px rgba(0, 0, 0, 0.5);
+            z-index: 6;
+            overflow: hidden;
+        }
+
+        .body-ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 30px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #b88428 0%, #fce5a2 32%, #d9a841 68%, #966619 100%);
+            box-shadow: 0 0 14px rgba(0,0,0,0.3);
+        }
+
+        /* Ô nhập ngày / tháng */
+        .date-box {
+            width: 44px;
+            height: 52px;
+            border-radius: 12px;
+            background: rgba(255, 248, 240, 0.94);
+            border: 2px solid #e5b854;
+            color: #6d1626;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25), inset 0 2px 4px rgba(0,0,0,0.08);
+            transition: all 0.25s ease;
+        }
+
+        .date-box:focus {
+            transform: translateY(-2px) scale(1.05);
+            border-color: #fff3c4;
+            box-shadow: 0 0 0 4px rgba(245, 208, 122, 0.35), 0 8px 18px rgba(0,0,0,0.3);
+            background: #fff;
+        }
+
+        .date-prompt-wrap {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .gift-stage.zoomed-lid .date-prompt-wrap {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ======================== CẢNH 2: ĐÊM TUYẾT & BỨC THƯ ======================== */
+        #scene-2 {
+            z-index: 20;
+            background: #070e20;
+        }
+
+        .winter-scene-svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Quầng sáng cột đèn đường ấm áp */
+        .lamp-halo-pulse {
+            animation: lampPulse 4.5s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+
+        @keyframes lampPulse {
+            0% { opacity: 0.82; transform: scale(0.97); }
+            100% { opacity: 1; transform: scale(1.04); }
+        }
+
+        /* Chuyển động của chàng trai */
+        #boy-character {
+            transform: translateX(-380px);
+            transition: transform 3.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        #boy-character.walk-in {
+            transform: translateX(0px);
+        }
+
+        /* Chuyển động bước đi nhẹ nhún nhảy */
+        .boy-bobbing {
+            animation: walkBob 0.55s ease-in-out infinite alternate;
+        }
+
+        @keyframes walkBob {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-6px); }
+        }
+
+        /* Cánh tay xoa đầu */
+        #boy-pat-arm {
+            transform-origin: 410px 468px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #boy-pat-arm.patting {
+            opacity: 1;
+            animation: patHeadAnim 1.1s ease-in-out 2.5 alternate;
+        }
+
+        @keyframes patHeadAnim {
+            0% { transform: rotate(-6deg) translateY(0px); }
+            100% { transform: rotate(8deg) translateY(4px); }
+        }
+
+        /* Tư thế đứng & quỳ gối */
+        #boy-standing-pose {
+            transition: opacity 0.7s ease;
+        }
+
+        #boy-kneeling-pose {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        #boy-kneeling-pose.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Phong bì phát sáng & nút bấm */
+        #envelope-interactive {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            transform-origin: center;
+        }
+
+        #envelope-interactive:hover {
+            transform: scale(1.08);
+        }
+
+        .envelope-glow {
+            animation: envGlow 1.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes envGlow {
+            0% { filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.6)); }
+            100% { filter: drop-shadow(0 0 18px rgba(255, 215, 110, 1)); }
+        }
+
+        /* Trái tim & hạt sáng bay lên khi xoa đầu */
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 25;
+            font-size: 18px;
+            animation: floatUpHeart 2.4s ease-out forwards;
+        }
+
+        @keyframes floatUpHeart {
+            0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(-10deg); }
+            20% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-75px) scale(1.25) rotate(12deg); }
+        }
+
+        /* Gợi ý bấm mở phong bì */
+        #envelope-hint {
+            position: fixed;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #envelope-hint.show {
+            opacity: 1;
+            pointer-events: auto;
+            animation: gentleBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, -6px); }
+        }
+
+        /* Bức thư cổ điển */
+        #letter-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(6, 11, 24, 0.65);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s ease;
+        }
+
+        #letter-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .letter-paper {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            max-height: 86vh;
+            background:
+                radial-gradient(circle at top left, #fffdf8 0%, #f8eedc 55%, #f0e1c4 100%);
+            color: #3d2c24;
+            border-radius: 14px;
+            padding: 32px 26px 28px;
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.55),
+                inset 0 0 0 1px rgba(180, 140, 88, 0.35),
+                inset 0 0 36px rgba(180, 130, 70, 0.16);
+            overflow-y: auto;
+            transform: translateY(36px) scale(0.94);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #letter-overlay.open .letter-paper {
+            transform: translateY(0) scale(1);
+        }
+
+        @media (min-width: 640px) {
+            .letter-paper {
+                padding: 44px 48px 36px;
+            }
+        }
+
+        /* Thanh cuộn tinh tế cho bức thư */
+        .letter-paper::-webkit-scrollbar {
+            width: 6px;
+        }
+        .letter-paper::-webkit-scrollbar-track {
+            background: rgba(180, 140, 88, 0.1);
+            border-radius: 10px;
+        }
+        .letter-paper::-webkit-scrollbar-thumb {
+            background: rgba(168, 120, 72, 0.45);
+            border-radius: 10px;
+        }
+
+        .letter-para {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.98rem;
+            line-height: 1.88;
+            color: #3a2a21;
+            margin-bottom: 1.15rem;
+            text-align: justify;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        @media (min-width: 640px) {
+            .letter-para {
+                font-size: 1.05rem;
+                line-height: 1.92;
+            }
+        }
+
+        .letter-para.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #8c2a3a;
+            text-align: right;
+            margin-top: 1.4rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .letter-signature.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .continue-btn-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.8rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+            pointer-events: none;
+        }
+
+        .continue-btn-wrap.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ======================== CẢNH 3: POV CHẠY VỀ PHÍA ÁNH SÁNG ======================== */
+        #scene-3 {
+            z-index: 30;
+            background: radial-gradient(circle at 50% 42%, #243866 0%, #0d162e 65%, #060a17 100%);
+        }
+
+        /* Hiệu ứng đường phố/đèn đường lướt nhanh ra sau */
+        .pov-world {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: transform 4.5s cubic-bezier(0.35, 0, 0.25, 1);
+        }
+
+        #scene-3.running .pov-world {
+            transform: scale(1.22);
+        }
+
+        /* Vệt ánh sáng lướt qua hai bên như đang chạy */
+        .speed-streak {
+            position: absolute;
+            width: 140px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(255,235,175,0) 0%, rgba(255,235,175,0.85) 50%, rgba(255,235,175,0) 100%);
+            opacity: 0;
+        }
+
+        #scene-3.running .speed-streak {
+            animation: streakFly var(--sdur, 0.9s) linear infinite;
+            animation-delay: var(--sdelay, 0s);
+        }
+
+        @keyframes streakFly {
+            0% { transform: translate(0, 0) scaleX(0.3); opacity: 0; }
+            20% { opacity: 0.75; }
+            100% { transform: translate(var(--tx, 45vw), var(--ty, 35vh)) scaleX(1.8); opacity: 0; }
+        }
+
+        /* Nhịp chạy nhẹ cho góc nhìn thứ nhất */
+        .pov-boy-container {
+            position: relative;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 90%;
+            max-height: 680px;
+        }
+
+        #scene-3.running .pov-boy-container {
+            animation: povRunBounce 0.42s ease-in-out infinite alternate;
+        }
+
+        @keyframes povRunBounce {
+            0% { transform: translateY(0px) rotate(-0.6deg); }
+            100% { transform: translateY(-16px) rotate(0.6deg); }
+        }
+
+        /* Ánh sáng trắng vàng chói lóa phủ kín màn hình */
+        #blinding-light {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fff9e6 42%, #ffefc2 100%);
+            opacity: 0;
+            transition: opacity 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        #blinding-light.flare {
+            opacity: 1;
+        }
+
+        /* Màn kết "Sinh nhật vui vẻ" */
+        #finale-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+
+        #finale-screen.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .finale-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(3.2rem, 11vw, 6.2rem);
+            font-weight: 700;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #9d243b 0%, #d46273 45%, #c48b28 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 24px rgba(212, 155, 65, 0.35));
+            transform: translateY(20px) scale(0.95);
+            transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #finale-screen.show .finale-title {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Nút phát âm thanh (nhẹ nhàng, không bắt buộc) */
+        .floating-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+            transition: all 0.25s ease;
+        }
+        .floating-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas cho hiệu ứng tuyết rơi, pháo sáng & bụi vàng -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- ======================== CẢNH 1: HỘP QUÀ & MỞ KHÓA ======================== -->
+    <section id="scene-1" class="scene winter-sky active" aria-label="Hộp quà sinh nhật">
+        <!-- Lớp sao trời đêm -->
+        <div id="stars-layer-1" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Ánh sáng trăng mờ ảo trên cao -->
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[320px] rounded-full bg-blue-300/10 blur-3xl pointer-events-none"></div>
+
+        <div id="gift-stage" class="gift-stage">
+            <div id="gift-wrapper" class="gift-wrapper">
+                <!-- Quầng sáng bùng nổ khi mở nắp hộp -->
+                <div class="box-inner-glow"></div>
+
+                <!-- Nắp hộp quà + Nơ vàng kim -->
+                <div class="gift-lid">
+                    <!-- Nơ ruy-băng vàng kim SVG -->
+                    <svg class="gift-bow" viewBox="0 0 160 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldBow1" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fff0b8"/>
+                                <stop offset="45%" stop-color="#e8b84b"/>
+                                <stop offset="100%" stop-color="#9e6d18"/>
+                            </linearGradient>
+                            <linearGradient id="goldBow2" x1="1" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fff3c7"/>
+                                <stop offset="50%" stop-color="#d9a63d"/>
+                                <stop offset="100%" stop-color="#8c5e12"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Cánh nơ trái -->
+                        <path d="M80 42 C48 10, 12 8, 18 36 C22 54, 58 50, 80 44 Z" fill="url(#goldBow1)"/>
+                        <path d="M74 42 C52 24, 30 22, 32 34 C34 44, 56 44, 74 42 Z" fill="#7d520c" opacity="0.35"/>
+                        <!-- Cánh nơ phải -->
+                        <path d="M80 42 C112 10, 148 8, 142 36 C138 54, 102 50, 80 44 Z" fill="url(#goldBow2)"/>
+                        <path d="M86 42 C108 24, 130 22, 128 34 C126 44, 104 44, 86 42 Z" fill="#7d520c" opacity="0.35"/>
+                        <!-- Dải ruy-băng rủ -->
+                        <path d="M76 44 L54 64 L66 64 L80 48 Z" fill="url(#goldBow1)"/>
+                        <path d="M84 44 L106 64 L94 64 L80 48 Z" fill="url(#goldBow2)"/>
+                        <!-- Nút thắt giữa -->
+                        <ellipse cx="80" cy="42" rx="14" ry="11" fill="url(#goldBow1)" stroke="#9a6b19" stroke-width="1"/>
+                    </svg>
+
+                    <!-- Bề mặt nắp hộp có ô nhập ngày sinh -->
+                    <div class="lid-surface">
+                        <div class="lid-ribbon-v"></div>
+                        <div class="lid-ribbon-h"></div>
+
+                        <div id="date-prompt-wrap" class="date-prompt-wrap text-center">
+                            <p class="font-script text-[1.65rem] sm:text-[1.85rem] text-[#fff4d4] drop-shadow mb-3 leading-snug">
+                                Sinh nhật em là ngày:
+                            </p>
+
+                            <!-- 2 ô ngày / 2 ô tháng -->
+                            <div class="flex items-center justify-center gap-2 mb-3">
+                                <input id="d1" class="date-box" type="tel" inputmode="numeric" maxlength="1" aria-label="Chữ số đầu của ngày" autocomplete="off">
+                                <input id="d2" class="date-box" type="tel" inputmode="numeric" maxlength="1" aria-label="Chữ số thứ hai của ngày" autocomplete="off">
+                                <span class="font-serif-vn text-3xl text-[#f5d07a] font-bold px-0.5 select-none">/</span>
+                                <input id="m1" class="date-box" type="tel" inputmode="numeric" maxlength="1" aria-label="Chữ số đầu của tháng" autocomplete="off">
+                                <input id="m2" class="date-box" type="tel" inputmode="numeric" maxlength="1" aria-label="Chữ số thứ hai của tháng" autocomplete="off">
+                            </div>
+
+                            <!-- Thông báo phản hồi -->
+                            <p id="date-feedback" class="text-xs sm:text-sm font-medium text-[#ffe3a8] min-h-[20px] transition-all duration-300">
+                                Nhập ngày đặc biệt để mở quà nhé
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phần thân hộp quà -->
+                <div class="gift-body">
+                    <div class="body-ribbon-v"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== CẢNH 2: ĐÊM TUYẾT, ĐÈN ĐƯỜNG & BỨC THƯ ======================== -->
+    <section id="scene-2" class="scene" aria-label="Khung cảnh mùa đông và bức thư">
+        <!-- Bức tranh SVG nghệ thuật giàu chất điện ảnh -->
+        <svg id="winter-svg" class="winter-scene-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Bầu trời đêm -->
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#060c1f"/>
+                    <stop offset="48%" stop-color="#112046"/>
+                    <stop offset="82%" stop-color="#1d325e"/>
+                    <stop offset="100%" stop-color="#2c4472"/>
+                </linearGradient>
+                <!-- Tuyết dưới mặt đất -->
+                <linearGradient id="snowGround1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#dbe7f7"/>
+                    <stop offset="40%" stop-color="#b8cbe3"/>
+                    <stop offset="100%" stop-color="#7c93b5"/>
+                </linearGradient>
+                <linearGradient id="snowGround2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f2f7ff"/>
+                    <stop offset="35%" stop-color="#cfdcf0"/>
+                    <stop offset="100%" stop-color="#96accb"/>
+                </linearGradient>
+                <!-- Quầng sáng vàng của đèn đường -->
+                <radialGradient id="lampGlowBig" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.88"/>
+                    <stop offset="22%" stop-color="#ffd26a" stop-opacity="0.5"/>
+                    <stop offset="55%" stop-color="#f4a942" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#f4a942" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Ánh đèn chiếu xuống tuyết -->
+                <radialGradient id="lampPoolSnow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe6a1" stop-opacity="0.55"/>
+                    <stop offset="55%" stop-color="#f7c86a" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#f7c86a" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Phong bì kraft -->
+                <linearGradient id="kraftEnv" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f3dfbd"/>
+                    <stop offset="100%" stop-color="#d2ad7c"/>
+                </linearGradient>
+                <!-- Áo khoác cô gái -->
+                <linearGradient id="girlCoat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c96b7b"/>
+                    <stop offset="100%" stop-color="#8e3b4b"/>
+                </linearGradient>
+                <!-- Áo khoác chàng trai -->
+                <linearGradient id="boyCoat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2c3e5e"/>
+                    <stop offset="100%" stop-color="#19253b"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Nền bầu trời -->
+            <rect width="1200" height="720" fill="url(#skyGrad)"/>
+
+            <!-- Mặt trăng khuyết dịu dàng -->
+            <g transform="translate(960, 120)">
+                <circle cx="0" cy="0" r="46" fill="#fff4d1" opacity="0.12"/>
+                <path d="M 10 -34 A 34 34 0 1 0 32 22 A 28 28 0 1 1 10 -34 Z" fill="#fff6d6" opacity="0.9"/>
+            </g>
+
+            <!-- Rặng cây thông mờ ảo phía xa -->
+            <g fill="#0c1733" opacity="0.82">
+                <polygon points="90,510 135,380 180,510"/>
+                <polygon points="150,515 205,345 260,515"/>
+                <polygon points="230,520 275,405 320,520"/>
+                <polygon points="880,515 940,350 1000,515"/>
+                <polygon points="960,520 1015,390 1070,520"/>
+                <polygon points="1030,515 1095,335 1160,515"/>
+            </g>
+
+            <!-- Đồi tuyết xa -->
+            <path d="M0 520 Q300 475 600 510 T1200 495 L1200 720 L0 720 Z" fill="url(#snowGround1)"/>
+            <!-- Mặt đất tuyết gần -->
+            <path d="M0 565 Q360 535 720 560 T1200 545 L1200 720 L0 720 Z" fill="url(#snowGround2)"/>
+
+            <!-- Vùng sáng vàng ấm in trên mặt tuyết dưới cột đèn -->
+            <ellipse cx="620" cy="592" rx="260" ry="48" fill="url(#lampPoolSnow)"/>
+
+            <!-- Cột đèn đường cổ điển -->
+            <g id="street-lamp">
+                <!-- Quầng sáng lớn xung quanh bóng đèn -->
+                <circle class="lamp-halo-pulse" cx="720" cy="212" r="245" fill="url(#lampGlowBig)"/>
+                <!-- Thân cột đèn -->
+                <rect x="786" y="205" width="12" height="390" rx="4" fill="#182030"/>
+                <rect x="778" y="572" width="28" height="24" rx="5" fill="#121926"/>
+                <path d="M768 594 L816 594 L822 606 L762 606 Z" fill="#0d131f"/>
+                <!-- Tay vươn cổ điển -->
+                <path d="M792 215 Q792 170 720 170" stroke="#182030" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M788 232 Q760 218 746 172" stroke="#182030" stroke-width="4" fill="none"/>
+                <!-- Đèn lồng cổ điển -->
+                <path d="M704 176 L736 176 L742 192 L698 192 Z" fill="#1c2536"/>
+                <polygon points="700,192 740,192 732,232 708,232" fill="#fff3c4"/>
+                <rect x="706" y="232" width="28" height="6" rx="2" fill="#1c2536"/>
+                <!-- Mũ tuyết trên đỉnh đèn -->
+                <path d="M698 176 Q720 162 742 176 Z" fill="#eef4ff"/>
+            </g>
+
+            <!-- Ghế gỗ công viên -->
+            <g id="park-bench" transform="translate(510, 480)">
+                <!-- Bóng đổ dưới ghế -->
+                <ellipse cx="105" cy="118" rx="115" ry="12" fill="#6b80a3" opacity="0.45"/>
+                <!-- Chân sắt ghế -->
+                <path d="M25 45 L18 118 M40 45 L46 118 M170 45 L164 118 M185 45 L192 118" stroke="#1a2232" stroke-width="7" stroke-linecap="round"/>
+                <!-- Tựa lưng gỗ -->
+                <rect x="12" y="10" width="186" height="16" rx="4" fill="#5e3a29"/>
+                <rect x="12" y="34" width="186" height="16" rx="4" fill="#6b4431"/>
+                <!-- Mặt ghế gỗ -->
+                <rect x="6" y="64" width="198" height="16" rx="5" fill="#7a4e39"/>
+                <!-- Tuyết phủ nhẹ trên góc ghế -->
+                <path d="M12 10 Q45 4 75 10 Z" fill="#f0f6ff"/>
+                <path d="M150 10 Q175 4 198 10 Z" fill="#f0f6ff"/>
+            </g>
+
+            <!-- Nhân vật: CÔ GÁI ngồi trên ghế -->
+            <g id="girl-character">
+                <!-- Đôi chân & bốt mùa đông -->
+                <rect x="610" y="556" width="13" height="36" rx="6" fill="#2c2430"/>
+                <rect x="630" y="556" width="13" height="36" rx="6" fill="#2c2430"/>
+                <ellipse cx="614" cy="593" rx="10" ry="6" fill="#4a2b25"/>
+                <ellipse cx="634" cy="593" rx="10" ry="6" fill="#4a2b25"/>
+                <!-- Áo khoác đỏ hồng ấm áp -->
+                <path d="M598 488 Q626 476 650 488 L660 558 Q626 566 592 558 Z" fill="url(#girlCoat)"/>
+                <!-- Khăn quàng cổ trắng kem -->
+                <ellipse cx="624" cy="487" rx="22" ry="9" fill="#fdf1e3"/>
+                <path d="M610 491 L604 522 L617 524 L622 492 Z" fill="#f3e0c9"/>
+                <!-- Khuôn mặt -->
+                <circle cx="624" cy="459" r="21" fill="#fde3d2"/>
+                <!-- Má hồng nhẹ -->
+                <ellipse cx="614" cy="464" rx="4.2" ry="2.2" fill="#f3a6b2" opacity="0.65"/>
+                <ellipse cx="634" cy="464" rx="4.2" ry="2.2" fill="#f3a6b2" opacity="0.65"/>
+                <!-- Đôi mắt dịu dàng -->
+                <circle cx="616" cy="458" r="2.2" fill="#2e1e1c"/>
+                <circle cx="632" cy="458" r="2.2" fill="#2e1e1c"/>
+                <!-- Nụ cười nhẹ -->
+                <path d="M619 468 Q624 472 629 468" stroke="#8a4448" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <!-- Mái tóc dài nâu hạt dẻ -->
+                <path d="M601 459 C600 434, 648 434, 647 459 C652 478, 650 492, 642 496 C644 476, 640 462, 636 452 C626 446, 614 446, 608 456 C603 466, 600 478, 603 494 C596 488, 597 472, 601 459 Z" fill="#3e2723"/>
+                <!-- Mũ len mùa đông xinh xắn -->
+                <path d="M603 449 C604 426, 644 426, 645 449 Z" fill="#f6e3e6"/>
+                <rect x="601" y="444" width="46" height="8" rx="4" fill="#fff5f7"/>
+                <circle cx="624" cy="426" r="7" fill="#fff5f7"/>
+            </g>
+
+            <!-- Nhân vật: CHÀNG TRAI bước vào, xoa đầu, quỳ đưa thư -->
+            <g id="boy-character">
+                <!-- Tư thế ĐỨNG -->
+                <g id="boy-standing-pose">
+                    <!-- Chân -->
+                    <rect x="524" y="528" width="16" height="62" rx="7" fill="#182130"/>
+                    <rect x="546" y="528" width="16" height="62" rx="7" fill="#1e293b"/>
+                    <ellipse cx="534" cy="592" rx="12" ry="6" fill="#111827"/>
+                    <ellipse cx="556" cy="592" rx="12" ry="6" fill="#111827"/>
+                    <!-- Thân áo khoác dạ -->
+                    <path d="M512 448 Q543 434 574 448 L580 544 Q543 552 508 544 Z" fill="url(#boyCoat)"/>
+                    <!-- Khăn quàng cổ xám ấm -->
+                    <ellipse cx="543" cy="448" rx="22" ry="9" fill="#9fb0c7"/>
+                    <path d="M554 452 L560 486 L548 488 L544 453 Z" fill="#8296b0"/>
+                    <!-- Đầu -->
+                    <circle cx="543" cy="419" r="22" fill="#fbdcc8"/>
+                    <!-- Tóc ngắn -->
+                    <path d="M520 417 C519 392, 567 392, 566 417 C560 407, 548 403, 534 405 C526 407, 522 411, 520 417 Z" fill="#1e1b24"/>
+                    <!-- Mắt & nụ cười ấm áp -->
+                    <circle cx="549" cy="418" r="2.2" fill="#231a18"/>
+                    <path d="M544 429 Q550 434 556 428" stroke="#7d4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- Cánh tay vươn ra xoa đầu cô gái -->
+                <g id="boy-pat-arm">
+                    <path d="M556 456 Q586 446 614 432" stroke="#2c3e5e" stroke-width="14" stroke-linecap="round" fill="none"/>
+                    <circle cx="619" cy="431" r="8" fill="#fbdcc8"/>
+                </g>
+
+                <!-- Tư thế QUỲ MỘT GỐI ĐƯA BỨC THƯ -->
+                <g id="boy-kneeling-pose">
+                    <!-- Chân quỳ xuống tuyết -->
+                    <path d="M524 548 L508 588 L552 588" stroke="#182130" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <path d="M546 544 L568 564 L564 590" stroke="#1e293b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <!-- Áo khoác dạ khi quỳ -->
+                    <path d="M518 476 Q546 466 572 478 L576 550 Q544 558 514 548 Z" fill="url(#boyCoat)"/>
+                    <!-- Khăn quàng -->
+                    <ellipse cx="546" cy="476" rx="20" ry="8" fill="#9fb0c7"/>
+                    <path d="M554 480 L558 508 L547 509 L545 480 Z" fill="#8296b0"/>
+                    <!-- Đầu hơi ngẩng nhìn cô gái -->
+                    <circle cx="547" cy="449" r="21" fill="#fbdcc8"/>
+                    <path d="M525 447 C524 423, 570 423, 569 447 C563 437, 551 434, 538 436 C530 438, 527 441, 525 447 Z" fill="#1e1b24"/>
+                    <circle cx="554" cy="448" r="2.2" fill="#231a18"/>
+                    <path d="M548 458 Q554 463 560 457" stroke="#7d4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                    <!-- Cánh tay đưa bức thư ra -->
+                    <path d="M558 488 L592 498" stroke="#2c3e5e" stroke-width="13" stroke-linecap="round"/>
+                    <!-- Bức thư (phong bì giấy kraft có con dấu sáp đỏ) -->
+                    <g id="envelope-interactive" class="envelope-glow" transform="translate(592, 476) rotate(-10)">
+                        <rect x="0" y="0" width="46" height="30" rx="4" fill="url(#kraftEnv)" stroke="#b38c59" stroke-width="1.5"/>
+                        <path d="M2 2 L23 18 L44 2" fill="none" stroke="#a67c47" stroke-width="1.6"/>
+                        <!-- Con dấu sáp đỏ hình trái tim/tròn -->
+                        <circle cx="23" cy="17" r="6" fill="#a82436"/>
+                        <circle cx="23" cy="17" r="3.5" fill="#c9364a"/>
+                    </g>
+                </g>
+            </g>
+        </svg>
+
+        <!-- Nút gợi ý bấm mở phong bì -->
+        <button id="envelope-hint" class="floating-btn px-5 py-2.5 rounded-full text-sm sm:text-base font-medium text-[#fff4d4] shadow-lg flex items-center gap-2">
+            <span>💌</span>
+            <span>Bấm vào bức thư để mở</span>
+        </button>
+    </section>
+
+    <!-- ======================== BỨC THƯ CỔ ĐIỂN ======================== -->
+    <div id="letter-overlay" role="dialog" aria-modal="true" aria-label="Bức thư sinh nhật">
+        <div id="letter-paper" class="letter-paper">
+            <!-- Hoa văn góc trang trí tinh tế -->
+            <div class="text-center mb-5">
+                <span class="inline-block text-[#a82436] text-2xl mb-1">❦</span>
+                <p class="font-script text-2xl sm:text-3xl text-[#8c2a3a]">Gửi cô gái của ngày 28/12...</p>
+                <div class="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#c99b63] to-transparent mx-auto mt-2"></div>
+            </div>
+
+            <!-- Nội dung bức thư CHÍNH XÁC từng chữ -->
+            <div id="letter-content">
+                <p class="letter-para">Hôm nay là ngày thế giới được cộng thêm một điều gì đó thật nhẹ, thật sáng, và cũng thật khó để dùng lời lẽ thông thường mà gọi tên. Nếu cuộc đời này là một bản nhạc có quá nhiều nốt trầm và những khoảng lặng dài, thì sự xuất hiện của em giống như một nốt cao trong trẻo — đôi khi tinh nghịch, đôi khi dịu dàng, nhưng lúc nào cũng khiến người ta phải mỉm cười ngay khi vừa chạm vào.</p>
+
+                <p class="letter-para">Bước sang tuổi mới, anh chúc cô gái đáng yêu của anh luôn giữ được cái nét rạng rỡ rất riêng ấy: cái cách em cười làm sáng cả một góc trời, cái cách em vô tư kể về những chuyện nhỏ xíu nhưng lại làm lòng anh ấm lên cả ngày. Chúc em học thật tốt, làm bài thật suôn sẻ — những con chữ khô khan hay những bài kiểm tra khó nhằn rồi cũng sẽ ngoan ngoãn nhường đường cho sự thông minh và chăm chỉ của em thôi.</p>
+
+                <p class="letter-para">Người ta thường lớn lên rồi đánh mất dần sự vui vẻ giản đơn, nhưng anh mong em thì không. Mong rằng tuổi mới sẽ ưu ái em bằng thật nhiều niềm vui bé xíu: những buổi sáng thức dậy không thấy vội, những chiều về có cơn gió mát, những ngày đi học thấy mọi thứ nhẹ tênh, và thật nhiều khoảnh khắc em được là chính mình — vô lo, hồn nhiên và đáng yêu theo cách tự nhiên nhất.</p>
+
+                <p class="letter-para">Và nếu có một ngày nào đó, bầu trời của em bỗng hơi xám lại một chút, hay những bài vở làm em mỏi mệt đến mức không còn muốn cười nữa, thì em cũng đừng vội giấu đi. Cứ thở chậm lại, cứ mỉm cười thật nhẹ, vì ở ngay phía sau em luôn có anh. Không cần phải cố gắng trở nên mạnh mẽ mọi lúc, em chỉ cần luôn vui vẻ và bình an thôi — mọi thứ còn lại, cứ để anh đứng phía sau lặng lẽ đỡ lấy cho em.</p>
+
+                <p class="letter-para">Chúc mừng sinh nhật em, ngày 28/12. Tuổi mới thật rực rỡ nhé, cô gái làm thế giới của anh trở nên đáng yêu hơn mỗi ngày.</p>
+            </div>
+
+            <!-- Chữ ký căn phải -->
+            <p id="letter-signature" class="letter-signature">Người yêu em - Kimida</p>
+
+            <!-- Nút Tiếp tục -->
+            <div id="continue-btn-wrap" class="continue-btn-wrap">
+                <button id="continue-btn" class="px-8 py-3 rounded-full bg-gradient-to-r from-[#9e2a3b] to-[#c94b5d] text-[#fff8ee] font-semibold tracking-wide shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2">
+                    <span>Tiếp tục</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== CẢNH 3: GÓC NHÌN CÔ GÁI (POV) ======================== -->
+    <section id="scene-3" class="scene" aria-label="Cùng nhau chạy về phía ánh sáng">
+        <div class="pov-world">
+            <!-- Các vệt sáng lướt nhanh ra sau -->
+            <div class="speed-streak" style="top:18%; left:42%; --tx:-48vw; --ty:-28vh; --sdur:0.8s; --sdelay:0s;"></div>
+            <div class="speed-streak" style="top:24%; left:56%; --tx:50vw; --ty:-25vh; --sdur:0.9s; --sdelay:0.2s;"></div>
+            <div class="speed-streak" style="top:46%; left:36%; --tx:-52vw; --ty:10vh; --sdur:0.75s; --sdelay:0.1s;"></div>
+            <div class="speed-streak" style="top:48%; left:62%; --tx:52vw; --ty:12vh; --sdur:0.85s; --sdelay:0.35s;"></div>
+            <div class="speed-streak" style="top:68%; left:40%; --tx:-50vw; --ty:34vh; --sdur:0.7s; --sdelay:0.15s;"></div>
+            <div class="speed-streak" style="top:70%; left:58%; --tx:50vw; --ty:34vh; --sdur:0.8s; --sdelay:0.4s;"></div>
+
+            <!-- Quầng sáng phía trước đang lớn dần -->
+            <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#ffe8a3]/25 blur-3xl pointer-events-none"></div>
+
+            <!-- Nhân vật chàng trai đứng trước mặt, nắm tay kéo đi -->
+            <div class="pov-boy-container">
+                <svg viewBox="0 0 420 520" class="w-[300px] sm:w-[370px] h-auto drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="povCoat" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#31476e"/>
+                            <stop offset="100%" stop-color="#19253c"/>
+                        </linearGradient>
+                        <radialGradient id="povAura" cx="50%" cy="30%" r="50%">
+                            <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#fff4cc" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Hào quang ấm sau lưng chàng trai -->
+                    <circle cx="210" cy="170" r="160" fill="url(#povAura)"/>
+
+                    <!-- Vai & thân áo khoác -->
+                    <path d="M98 280 Q210 225 322 280 L345 520 L75 520 Z" fill="url(#povCoat)"/>
+                    <!-- Khăn quàng cổ ấm áp -->
+                    <path d="M142 252 Q210 296 278 252 Q272 292 210 302 Q148 292 142 252 Z" fill="#a5b7cf"/>
+                    <path d="M235 280 L256 385 L224 392 L212 292 Z" fill="#8b9fba"/>
+
+                    <!-- Khuôn mặt & nụ cười rạng rỡ -->
+                    <circle cx="210" cy="176" r="68" fill="#fbdcc8"/>
+                    <!-- Tóc -->
+                    <path d="M138 172 C136 96, 284 96, 282 172 C266 136, 232 122, 194 128 C164 132, 146 148, 138 172 Z" fill="#1e1b24"/>
+                    <!-- Đôi mắt cười ấm áp -->
+                    <path d="M174 176 Q185 166 196 176" stroke="#241a18" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M224 176 Q235 166 246 176" stroke="#241a18" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <!-- Má ửng hồng -->
+                    <ellipse cx="168" cy="194" rx="11" ry="5" fill="#f2a2a8" opacity="0.45"/>
+                    <ellipse cx="252" cy="194" rx="11" ry="5" fill="#f2a2a8" opacity="0.45"/>
+                    <!-- Nụ cười dịu dàng -->
+                    <path d="M188 206 Q210 226 232 206" stroke="#8a4b3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+                    <!-- Bàn tay vươn thẳng về phía người xem (nắm tay cô gái kéo đi) -->
+                    <g transform="translate(0, 6)">
+                        <path d="M118 335 Q150 385 196 410" stroke="#2b3f63" stroke-width="34" stroke-linecap="round" fill="none"/>
+                        <!-- Bàn tay chàng trai -->
+                        <circle cx="206" cy="414" r="24" fill="#fbdcc8"/>
+                        <!-- Bàn tay cô gái (góc nhìn POV) nắm lại -->
+                        <circle cx="222" cy="436" r="26" fill="#fde6d8" stroke="#f0cbb5" stroke-width="2"/>
+                        <path d="M198 424 Q216 408 234 426" stroke="#eabfa8" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Màn ánh sáng trắng/vàng chói lóa -->
+    <div id="blinding-light"></div>
+
+    <!-- Màn kết: Sinh nhật vui vẻ -->
+    <div id="finale-screen" aria-label="Chúc mừng sinh nhật vui vẻ">
+        <p class="font-serif-vn italic text-[#9b6a2c] text-base sm:text-lg tracking-widest mb-2">28 / 12</p>
+        <h1 class="finale-title">Sinh nhật vui vẻ</h1>
+        <p class="mt-4 text-[#6c4f43] text-sm sm:text-base max-w-md leading-relaxed">
+            Mong mọi điều dịu dàng và rực rỡ nhất sẽ luôn ở bên cạnh em.
+        </p>
+        <button id="replay-btn" class="mt-10 px-5 py-2 rounded-full border border-[#c99738]/45 text-[#8c5e19] bg-white/60 hover:bg-white/90 text-xs sm:text-sm font-semibold shadow-sm transition-all duration-300">
+            ↺ Xem lại từ đầu
+        </button>
+    </div>
+
+    <script>
+        /* ===================== HỆ THỐNG HIỆU ỨNG CANVAS (TUYẾT, LẤP LÁNH, BỤI VÀNG) ===================== */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 0, ch = 0;
+
+        let snowMode = 'gentle'; // 'gentle' | 'medium' | 'fast' | 'gold-dust'
+        let snowflakes = [];
+        let sparkles = [];
+
+        function resizeCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initSnow(count = 110) {
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * cw,
+                    y: Math.random() * ch,
+                    r: Math.random() * 2.8 + 1.0,
+                    vy: Math.random() * 1.1 + 0.45,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    alpha: Math.random() * 0.65 + 0.25,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        initSnow();
+
+        function spawnGoldBurst(x, y, amount = 75) {
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6.5 + 1.8;
+                sparkles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.2,
+                    size: Math.random() * 4.5 + 1.8,
+                    life: 1,
+                    decay: Math.random() * 0.015 + 0.008,
+                    color: Math.random() > 0.35 ? '#ffe391' : '#fff7dc'
+                });
+            }
+        }
+
+        function animateFX() {
+            ctx.clearRect(0, 0, cw, ch);
+
+            // Vẽ tuyết hoặc bụi vàng ở màn kết
+            for (let f of snowflakes) {
+                f.wobble += 0.015;
+                if (snowMode === 'gold-dust') {
+                    f.y -= f.vy * 0.55;
+                    f.x += Math.sin(f.wobble) * 0.55;
+                    if (f.y < -10) {
+                        f.y = ch + 10;
+                        f.x = Math.random() * cw;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r * 1.15, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(229, 178, 72, ${f.alpha * 0.65})`;
+                    ctx.fill();
+                } else {
+                    const mult = snowMode === 'fast' ? 3.2 : (snowMode === 'medium' ? 1.4 : 0.9);
+                    f.y += f.vy * mult;
+                    f.x += (f.vx + Math.sin(f.wobble) * 0.45) * (snowMode === 'fast' ? 2.1 : 1);
+                    if (f.y > ch + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * cw;
+                    }
+                    if (f.x > cw + 10) f.x = -10;
+                    if (f.x < -10) f.x = cw + 10;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.fill();
+                }
+            }
+
+            // Vẽ tia sáng lấp lánh (sparkles)
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const s = sparkles[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.08;
+                s.life -= s.decay;
+                if (s.life <= 0) {
+                    sparkles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = s.life;
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateFX);
+        }
+        animateFX();
+
+        /* ===================== TẠO SAO TRỜI CẢNH 1 ===================== */
+        const starsLayer = document.getElementById('stars-layer-1');
+        for (let i = 0; i < 65; i++) {
+            const st = document.createElement('div');
+            st.className = 'star';
+            const size = Math.random() * 2.4 + 1;
+            st.style.width = `${size}px`;
+            st.style.height = `${size}px`;
+            st.style.top = `${Math.random() * 75}%`;
+            st.style.left = `${Math.random() * 100}%`;
+            st.style.setProperty('--dur', `${Math.random() * 3 + 2}s`);
+            starsLayer.appendChild(st);
+        }
+
+        /* ===================== THAM CHIẾU DOM ===================== */
+        const scene1 = document.getElementById('scene-1');
+        const scene2 = document.getElementById('scene-2');
+        const scene3 = document.getElementById('scene-3');
+
+        const giftStage = document.getElementById('gift-stage');
+        const giftWrapper = document.getElementById('gift-wrapper');
+        const dateFeedback = document.getElementById('date-feedback');
+        const dateInputs = ['d1', 'd2', 'm1', 'm2'].map(id => document.getElementById(id));
+
+        const boyChar = document.getElementById('boy-character');
+        const boyStanding = document.getElementById('boy-standing-pose');
+        const boyPatArm = document.getElementById('boy-pat-arm');
+        const boyKneeling = document.getElementById('boy-kneeling-pose');
+        const envelopeBtn = document.getElementById('envelope-interactive');
+        const envelopeHint = document.getElementById('envelope-hint');
+
+        const letterOverlay = document.getElementById('letter-overlay');
+        const letterParas = document.querySelectorAll('.letter-para');
+        const letterSig = document.getElementById('letter-signature');
+        const continueWrap = document.getElementById('continue-btn-wrap');
+        const continueBtn = document.getElementById('continue-btn');
+
+        const blindingLight = document.getElementById('blinding-light');
+        const finaleScreen = document.getElementById('finale-screen');
+        const replayBtn = document.getElementById('replay-btn');
+
+        let scene2Timers = [];
+        let letterOpened = false;
+
+        /* ===================== CẢNH 1: ZOOM & NHẬP NGÀY 28/12 ===================== */
+        setTimeout(() => {
+            giftStage.classList.add('zoomed-lid');
+            setTimeout(() => dateInputs[0].focus(), 850);
+        }, 1000);
+
+        dateInputs.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                // Chỉ cho phép nhập số
+                input.value = input.value.replace(/[^0-9]/g, '').slice(0, 1);
+                if (input.value && idx < dateInputs.length - 1) {
+                    dateInputs[idx + 1].focus();
+                }
+                checkBirthdayCode();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && idx > 0) {
+                    dateInputs[idx - 1].focus();
+                }
+            });
+        });
+
+        function checkBirthdayCode() {
+            const val = dateInputs.map(i => i.value).join('');
+            if (val.length < 4) return;
+
+            if (val === '2812') {
+                // Đúng ngày 28/12 -> Mở hộp quà rực rỡ!
+                dateFeedback.textContent = 'Đúng rồi! Chúc mừng sinh nhật em...';
+                dateInputs.forEach(i => i.blur());
+                giftWrapper.classList.add('opened');
+                spawnGoldBurst(cw / 2, ch / 2 - 40, 110);
+
+                setTimeout(() => {
+                    giftStage.classList.add('zoom-into-box');
+                }, 750);
+
+                setTimeout(() => {
+                    scene1.classList.remove('active');
+                    startScene2();
+                }, 1750);
+            } else {
+                // Sai ngày -> Rung nhẹ & nhắc đáng yêu
+                dateFeedback.textContent = 'Hình như chưa đúng ngày đặc biệt rồi nè...';
+                giftWrapper.classList.remove('shake');
+                void giftWrapper.offsetWidth;
+                giftWrapper.classList.add('shake');
+
+                setTimeout(() => {
+                    dateInputs.forEach(i => i.value = '');
+                    dateInputs[0].focus();
+                }, 650);
+            }
+        }
+
+        /* ===================== CẢNH 2: TUYẾT RƠI, XOA ĐẦU, QUỲ ĐƯA THƯ ===================== */
+        function spawnHeartsAboveGirl() {
+            const symbols = ['💛', '✨', '🤍', '💕'];
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    const h = document.createElement('div');
+                    h.className = 'floating-heart';
+                    h.textContent = symbols[i % symbols.length];
+                    h.style.left = `calc(51% + ${(Math.random() - 0.5) * 70}px)`;
+                    h.style.top = `calc(52% + ${(Math.random() - 0.5) * 20}px)`;
+                    scene2.appendChild(h);
+                    setTimeout(() => h.remove(), 2500);
+                }, i * 320);
+            }
+        }
+
+        function startScene2() {
+            snowMode = 'medium';
+            letterOpened = false;
+            scene2.classList.add('active');
+
+            // Reset trạng thái nhân vật
+            boyChar.classList.remove('walk-in', 'boy-bobbing');
+            boyStanding.style.opacity = '1';
+            boyPatArm.classList.remove('patting');
+            boyKneeling.classList.remove('visible');
+            envelopeHint.classList.remove('show');
+
+            // Bước 1: Chàng trai bước từ ngoài vào gần ghế
+            scene2Timers.push(setTimeout(() => {
+                boyChar.classList.add('walk-in', 'boy-bobbing');
+            }, 600));
+
+            // Bước 2: Dừng lại, nhẹ nhàng xoa đầu cô gái
+            scene2Timers.push(setTimeout(() => {
+                boyChar.classList.remove('boy-bobbing');
+                boyPatArm.classList.add('patting');
+                spawnHeartsAboveGirl();
+            }, 4400));
+
+            // Bước 3: Quỳ một gối xuống và đưa bức thư
+            scene2Timers.push(setTimeout(() => {
+                boyPatArm.classList.remove('patting');
+                boyStanding.style.opacity = '0';
+                boyKneeling.classList.add('visible');
+                envelopeHint.classList.add('show');
+            }, 7200));
+
+            // Tự động mở thư nếu người dùng không bấm sau vài giây
+            scene2Timers.push(setTimeout(() => {
+                if (!letterOpened) openLetter();
+            }, 11500));
+        }
+
+        function openLetter() {
+            if (letterOpened) return;
+            letterOpened = true;
+            envelopeHint.classList.remove('show');
+            letterOverlay.classList.add('open');
+
+            // Reset các đoạn chữ
+            letterParas.forEach(p => p.classList.remove('revealed'));
+            letterSig.classList.remove('revealed');
+            continueWrap.classList.remove('revealed');
+
+            // Hiện từng đoạn nhẹ nhàng, sâu lắng
+            letterParas.forEach((p, idx) => {
+                setTimeout(() => p.classList.add('revealed'), 450 + idx * 850);
+            });
+
+            const totalDelay = 450 + letterParas.length * 850;
+            setTimeout(() => letterSig.classList.add('revealed'), totalDelay + 200);
+            setTimeout(() => continueWrap.classList.add('revealed'), totalDelay + 900);
+        }
+
+        envelopeBtn.addEventListener('click', openLetter);
+        envelopeHint.addEventListener('click', openLetter);
+
+        /* ===================== CẢNH 3: POV CHẠY VỀ PHÍA ÁNH SÁNG ===================== */
+        continueBtn.addEventListener('click', () => {
+            letterOverlay.classList.remove('open');
+
+            setTimeout(() => {
+                scene2.classList.remove('active');
+                startScene3();
+            }, 650);
+        });
+
+        function startScene3() {
+            snowMode = 'fast';
+            scene3.classList.add('active');
+
+            // Bắt đầu chạy
+            setTimeout(() => {
+                scene3.classList.add('running');
+            }, 250);
+
+            // Ánh sáng trắng/vàng sáng dần đến chói lóa
+            setTimeout(() => {
+                blindingLight.classList.add('flare');
+            }, 1600);
+
+            // Dịu lại trên nền trắng ấm áp lấp lánh bụi vàng & hiện chữ
+            setTimeout(() => {
+                snowMode = 'gold-dust';
+                scene3.classList.remove('active', 'running');
+                finaleScreen.classList.add('show');
+                spawnGoldBurst(cw / 2, ch / 2, 95);
+            }, 4200);
+        }
+
+        /* ===================== XEM LẠI TỪ ĐẦU ===================== */
+        replayBtn.addEventListener('click', () => {
+            scene2Timers.forEach(t => clearTimeout(t));
+            scene2Timers = [];
+
+            finaleScreen.classList.remove('show');
+            blindingLight.classList.remove('flare');
+            letterOverlay.classList.remove('open');
+            scene2.classList.remove('active');
+            scene3.classList.remove('active', 'running');
+
+            snowMode = 'gentle';
+            giftStage.classList.remove('zoom-into-box');
+            giftWrapper.classList.remove('opened');
+            dateInputs.forEach(i => i.value = '');
+            dateFeedback.textContent = 'Nhập ngày đặc biệt để mở quà nhé';
+
+            scene1.classList.add('active');
+            setTimeout(() => {
+                giftStage.classList.add('zoomed-lid');
+                dateInputs[0].focus();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
